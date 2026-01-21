@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Expense Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Thêm thư viện html2pdf.js để xử lý việc lưu PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            
+            .print-report {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            @page {
+                size: auto;
+                margin: 15mm 10mm 15mm 10mm;
+            }
+
+            body {
+                background-color: white !important;
+                color: black !important;
+            }
+        }
+
+        .status-enter { transform: translateY(-10px); opacity: 0; }
+        .status-enter-active { transform: translateY(0); opacity: 1; transition: all 300ms; }
+        
+        #print-area {
+            font-family: Arial, Helvetica, sans-serif;
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "lucide-react": "https://esm.sh/lucide-react@^0.561.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
+    "mammoth": "https://esm.sh/mammoth@1.8.0",
+    "docx": "https://esm.sh/docx@9.1.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-slate-50 min-h-screen">
+    <div id="root"></div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>

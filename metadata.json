@@ -1,0 +1,5 @@
+{
+  "name": "Travel Expense Calculator",
+  "description": "An application to calculate daily travel allowances based on country rates and meal provisions, featuring manual entry and AI-powered date extraction from program files.",
+  "requestFramePermissions": []
+}

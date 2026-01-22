@@ -143,15 +143,33 @@ const App: React.FC = () => {
   const handleExportPDF = () => {
     const element = document.getElementById('print-area');
     if (!element) return;
+
+    // Classic fix for html2pdf producing blank pages:
+    // Scroll to top to avoid html2canvas capturing the empty space above the scrolled viewport
+    const currentScroll = window.scrollY;
+    window.scrollTo(0, 0);
+
     const opt = {
       margin: [15, 10, 15, 10],
       filename: `Bao_cao_cong_tac_phi_${tripData.userName || 'Nhan_vien'}.pdf`,
       image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+      html2canvas: { 
+        scale: 2, 
+        useCORS: true, 
+        letterRendering: true,
+        scrollX: 0,
+        scrollY: 0,
+        windowWidth: document.documentElement.offsetWidth,
+        windowHeight: document.documentElement.offsetHeight
+      },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
     };
+
     // @ts-ignore
-    html2pdf().set(opt).from(element).save();
+    html2pdf().set(opt).from(element).save().then(() => {
+      // Restore scroll position
+      window.scrollTo(0, currentScroll);
+    });
   };
 
   const handleExportDocx = async () => {
@@ -168,25 +186,23 @@ const App: React.FC = () => {
         })),
         shading: bgColor ? { fill: bgColor, type: ShadingType.CLEAR } : undefined,
         verticalAlign: docx.VerticalAlign.CENTER,
-        margins: { top: 40, bottom: 40, left: 20, right: 20 },
+        margins: { top: 40, bottom: 40, left: 10, right: 10 },
       });
     };
 
     const sections = [];
 
-    // Title
     sections.push(new Paragraph({
       children: [new TextRun({ text: "Calculation of travel expenses for local staff (except EU)", size: 22, bold: true })],
       alignment: AlignmentType.CENTER,
-      spacing: { after: 120 }
+      spacing: { after: 100 }
     }));
     sections.push(new Paragraph({
       children: [new TextRun({ text: `in ${tripData.country}`, size: 20 })],
       alignment: AlignmentType.CENTER,
-      spacing: { after: 300 }
+      spacing: { after: 200 }
     }));
 
-    // Info Summary
     sections.push(new Paragraph({
       children: [new TextRun({ text: `8-24 hours: ${formatCurrency(tripData.shortRate)}`, bold: true, size: 18 })],
       alignment: AlignmentType.CENTER
@@ -198,10 +214,9 @@ const App: React.FC = () => {
     sections.push(new Paragraph({
       children: [new TextRun({ text: "20 % Breakfast, 40% Lunch, 40 % Dinner", size: 16, italic: true })],
       alignment: AlignmentType.CENTER,
-      spacing: { after: 400 }
+      spacing: { after: 300 }
     }));
 
-    // Daily Tables
     tripData.days.forEach((day, idx) => {
       sections.push(new Paragraph({
         children: [
@@ -212,11 +227,9 @@ const App: React.FC = () => {
             new TextRun({ text: tripData.userName || "____________________", bold: true, size: 18 })
           ] : [])
         ],
-        spacing: { before: 200, after: 100 }
+        spacing: { before: 300, after: 100 }
       }));
 
-      // Define columns to fit into 100% width
-      // Total 9 columns. First col 12%, others ~11%
       const headerRow = new TableRow({
         children: [
           createTableCell("", false, true, null, 12),
@@ -267,11 +280,10 @@ const App: React.FC = () => {
         width: { size: 100, type: WidthType.PERCENTAGE },
         layout: TableLayoutType.FIXED,
         rows: [headerRow, row8_24, row24_plus],
-        spacing: { after: 400 }
+        spacing: { after: 300 }
       }));
     });
 
-    // Final Total
     sections.push(new Paragraph({
       children: [
         new TextRun({ text: "Total Amount Daily Allowance: ", bold: true, size: 20, shading: { fill: "00FFFF", type: ShadingType.CLEAR } }),
@@ -284,7 +296,7 @@ const App: React.FC = () => {
       sections: [{
         properties: {
           page: {
-            margin: { top: 720, bottom: 720, left: 720, right: 720 } // ~1.27cm margins
+            margin: { top: 720, bottom: 720, left: 720, right: 720 } 
           }
         },
         children: sections,
@@ -331,7 +343,7 @@ const App: React.FC = () => {
           </div>
       </div>
 
-      {/* Configuration Form */}
+      {/* Main Configuration Form */}
       <div className="no-print grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
         <div className="lg:col-span-2 bg-white p-10 rounded-[2.5rem] shadow-2xl border border-slate-100 space-y-10">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -432,7 +444,7 @@ const App: React.FC = () => {
         </div>
       </div>
 
-      {/* Daily Detail List */}
+      {/* Daily Detail Section */}
       <div className="no-print mb-16">
         <div className="flex items-baseline justify-between mb-8">
             <h2 className="text-3xl font-black text-slate-900 tracking-tight">1. Chi tiết cấu hình theo ngày</h2>
@@ -498,7 +510,7 @@ const App: React.FC = () => {
             </div>
           </div>
           
-          <div id="print-area" className="print-report bg-white p-14 text-black font-sans shadow-none border-none">
+          <div id="print-area" className="print-report bg-white p-14 text-black font-sans shadow-none border-none" style={{ backgroundColor: 'white' }}>
              <div className="max-w-4xl mx-auto text-black font-sans leading-normal">
                 <div className="text-center mb-8">
                    <h1 className="text-[20px] mb-4 font-normal text-black">Calculation of travel expenses for local staff (except EU)</h1>
@@ -536,10 +548,10 @@ const App: React.FC = () => {
                         )}
                      </div>
 
-                     <table className="w-full border-collapse border border-black text-[10px] text-center text-black">
+                     <table className="w-full border-collapse border border-black text-[9px] text-center text-black" style={{ tableLayout: 'fixed' }}>
                         <thead>
                            <tr>
-                              <th className="border border-black p-1.5 w-[80px] font-normal"></th>
+                              <th className="border border-black p-1.5 w-[50px] font-normal"></th>
                               <th className="border border-black p-1.5 font-normal">No food<br/>provided</th>
                               <th className="border border-black p-1.5 font-normal">Breakfast<br/>provided</th>
                               <th className="border border-black p-1.5 font-normal">Lunch<br/>provided</th>
@@ -557,7 +569,7 @@ const App: React.FC = () => {
                                  const amount = calculateDailyAmount(tripData.shortRate, tripData.longRate, opt);
                                  const isSelected = day.durationType === 'short' && day.mealOption === opt;
                                  return (
-                                    <td key={opt} className={`border border-black p-1.5 ${isSelected ? 'font-bold bg-gray-100' : 'font-normal'}`}>
+                                    <td key={opt} className={`border border-black p-1.5 ${isSelected ? 'font-bold bg-gray-100' : 'font-normal'}`} style={{ wordBreak: 'break-word' }}>
                                        {formatCurrency(amount)}
                                     </td>
                                  );
@@ -569,7 +581,7 @@ const App: React.FC = () => {
                                  const amount = calculateDailyAmount(tripData.longRate, tripData.longRate, opt);
                                  const isSelected = day.durationType === 'long' && day.mealOption === opt;
                                  return (
-                                    <td key={opt} className={`border border-black p-1.5 ${isSelected ? 'font-bold bg-gray-100' : 'font-normal'}`}>
+                                    <td key={opt} className={`border border-black p-1.5 ${isSelected ? 'font-bold bg-gray-100' : 'font-normal'}`} style={{ wordBreak: 'break-word' }}>
                                        {formatCurrency(amount)}
                                     </td>
                                  );
